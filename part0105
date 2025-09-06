@@ -9,7 +9,7 @@
 
 void SysTick_Init(void);
 void SysTick_Wait(long count);
-void SysTick_Wait500ms(long t);
+void SysTick_Wait1s(long t);
 
 void SysTick_Init(void){
     ST_CTRL_R=0x00;
@@ -20,7 +20,7 @@ void SysTick_Init(void){
 void PortF_Init(void){
     SYSCTL_RCGC2_R |= 0x20;                          // 1) Activate clock for Port F
     volatile unsigned long delay = SYSCTL_RCGC2_R;   // allow clock to stabilize
-    GPIO_PORTF_DIR_R |= 0x06;                        // 2) PF12 as output 
+    GPIO_PORTF_DIR_R |= 0x06;                        // 2) PF12 as output
     GPIO_PORTF_DEN_R |= 0x16;                        // 3) Enable digital function on PF
     GPIO_PORTF_PUR_R |= 0x10;                        // pull up switch 1
 
@@ -31,9 +31,9 @@ int main(void){
     while(1){
 
     GPIO_PORTF_DATA_R=0x02;
-    SysTick_Wait500ms(10);
+    SysTick_Wait1s(10);
     GPIO_PORTF_DATA_R=0x00;
-        SysTick_Wait500ms(10);
+        SysTick_Wait1s(10);
     }
 }
 void SysTick_Wait(long count)
@@ -42,11 +42,19 @@ void SysTick_Wait(long count)
     ST_CURRENT_R=0x00;
     while((ST_CTRL_R&0x00010000)==0)
     {
+        if((GPIO_PORTF_DATA_R & 0x10) == 0)  // checking sw1 is on or off
+        {
+        GPIO_PORTF_DATA_R |= 0x04;           // turn ON Blue LED
+         }
+        else
+        {
+        GPIO_PORTF_DATA_R &= ~0x04;          // turn OFF Blue LED
+         }
     }
     }
-   void SysTick_Wait500ms(long t){
+   void SysTick_Wait1s(long t){
        long i;
       for(i=0;i<t;i++){
-          SysTick_Wait(800000);
+          SysTick_Wait(1600000);
       }
    }
